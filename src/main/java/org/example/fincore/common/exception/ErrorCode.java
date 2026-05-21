@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
     COMMON_INVALID_INPUT(HttpStatus.BAD_REQUEST, "COMMON_001", "유효하지 않은 입력입니다."),
     COMMON_INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "COMMON_002", "서버 오류가 발생했습니다."),
+    COMMON_DUPLICATE_REQUEST(HttpStatus.CONFLICT, "COMMON_003", "이미 처리 중이거나 처리된 요청입니다."),
 
     AUTH_LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "AUTH_001", "로그인 정보가 일치하지 않습니다."),
     AUTH_INVALID_TOKEN(HttpStatus.UNAUTHORIZED, "AUTH_002", "유효하지 않은 토큰입니다."),
@@ -35,7 +36,13 @@ public enum ErrorCode {
     LOAN_APPLICATION_INVALID_STATUS(HttpStatus.BAD_REQUEST, "LOAN_APPLICATION_003", "대출 신청 상태가 유효하지 않습니다."),
 
     LOAN_REVIEW_INVALID_APPROVED_AMOUNT(HttpStatus.BAD_REQUEST, "LOAN_REVIEW_001", "심사 승인 금액이 유효하지 않습니다."),
-    LOAN_REVIEW_ALREADY_EXISTS(HttpStatus.CONFLICT, "LOAN_REVIEW_002", "이미 심사된 대출 신청입니다.");
+    LOAN_REVIEW_ALREADY_EXISTS(HttpStatus.CONFLICT, "LOAN_REVIEW_002", "이미 심사된 대출 신청입니다."),
+    LOAN_REVIEW_NOT_FOUND(HttpStatus.NOT_FOUND, "LOAN_REVIEW_003", "대출 심사 결과를 찾을 수 없습니다."),
+    LOAN_REVIEW_NOT_APPROVED(HttpStatus.BAD_REQUEST, "LOAN_REVIEW_004", "승인된 대출 심사 결과가 아닙니다."),
+
+    LOAN_ALREADY_EXISTS(HttpStatus.CONFLICT, "LOAN_001", "이미 실행된 대출 신청입니다."),
+    LOAN_INVALID_STATUS(HttpStatus.BAD_REQUEST, "LOAN_002", "대출 상태가 유효하지 않습니다."),
+    LOAN_INVALID_DISBURSEMENT_AMOUNT(HttpStatus.BAD_REQUEST, "LOAN_003", "대출 실행 금액이 유효하지 않습니다.");
 
     private final HttpStatus status;
     private final String code;

@@ -48,4 +48,21 @@ public class AccountTransaction {
     @CreatedDate
     @Column(name = "transacted_at", nullable = false)
     private LocalDateTime transactedAt;
+
+    public static AccountTransaction loanDisbursement(
+            Account account,
+            BigDecimal amount,
+            Long loanId,
+            String idempotencyKey
+    ) {
+        return AccountTransaction.builder()
+                .account(account)
+                .transactionType(TransactionType.LOAN_DISBURSEMENT)
+                .amount(amount)
+                .balanceAfter(account.getBalance())
+                .referenceType(TransactionReferenceType.LOAN)
+                .referenceId(loanId)
+                .idempotencyKey(idempotencyKey)
+                .build();
+    }
 }
