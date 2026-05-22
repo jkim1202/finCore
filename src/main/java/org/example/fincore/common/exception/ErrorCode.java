@@ -42,7 +42,13 @@ public enum ErrorCode {
 
     LOAN_ALREADY_EXISTS(HttpStatus.CONFLICT, "LOAN_001", "이미 실행된 대출 신청입니다."),
     LOAN_INVALID_STATUS(HttpStatus.BAD_REQUEST, "LOAN_002", "대출 상태가 유효하지 않습니다."),
-    LOAN_INVALID_DISBURSEMENT_AMOUNT(HttpStatus.BAD_REQUEST, "LOAN_003", "대출 실행 금액이 유효하지 않습니다.");
+    LOAN_INVALID_DISBURSEMENT_AMOUNT(HttpStatus.BAD_REQUEST, "LOAN_003", "대출 실행 금액이 유효하지 않습니다."),
+    LOAN_NOT_FOUND(HttpStatus.NOT_FOUND, "LOAN_004", "대출을 찾을 수 없습니다."),
+    LOAN_ACCESS_DENIED(HttpStatus.FORBIDDEN, "LOAN_005", "해당 대출을 처리할 권한이 없습니다."),
+
+    REPAYMENT_SCHEDULE_NOT_FOUND(HttpStatus.NOT_FOUND, "REPAYMENT_001", "상환 스케줄을 찾을 수 없습니다."),
+    REPAYMENT_SCHEDULE_INVALID_STATUS(HttpStatus.BAD_REQUEST, "REPAYMENT_002", "상환할 수 없는 스케줄 상태입니다."),
+    REPAYMENT_INVALID_AMOUNT(HttpStatus.BAD_REQUEST, "REPAYMENT_003", "상환 금액이 유효하지 않습니다.");
 
     private final HttpStatus status;
     private final String code;

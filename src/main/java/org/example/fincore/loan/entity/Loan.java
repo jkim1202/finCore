@@ -104,4 +104,25 @@ public class Loan {
         this.disbursedAt = now;
         this.maturityDate = now.toLocalDate().plusMonths(termMonths);
     }
+
+    public void repayPrincipal(BigDecimal principalPaid) {
+        validateRepayable();
+        if (principalPaid == null || principalPaid.compareTo(BigDecimal.ZERO) < 0) {
+            throw new BusinessException(ErrorCode.REPAYMENT_INVALID_AMOUNT);
+        }
+        if (principalPaid.compareTo(outstandingPrincipal) > 0) {
+            throw new BusinessException(ErrorCode.REPAYMENT_INVALID_AMOUNT);
+        }
+
+        this.outstandingPrincipal = this.outstandingPrincipal.subtract(principalPaid);
+        if (this.outstandingPrincipal.compareTo(BigDecimal.ZERO) == 0) {
+            this.status = LoanStatus.PAID_OFF;
+        }
+    }
+
+    public void validateRepayable() {
+        if (!LoanStatus.ACTIVE.equals(status) && !LoanStatus.OVERDUE.equals(status)) {
+            throw new BusinessException(ErrorCode.LOAN_INVALID_STATUS);
+        }
+    }
 }
