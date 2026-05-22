@@ -2,6 +2,8 @@ package org.example.fincore.loan.repayment.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.example.fincore.common.exception.BusinessException;
+import org.example.fincore.common.exception.ErrorCode;
 import org.example.fincore.loan.entity.Loan;
 
 import java.math.BigDecimal;
@@ -73,5 +75,37 @@ public class RepaymentSchedule {
                 .paidTotal(BigDecimal.ZERO)
                 .status(RepaymentScheduleStatus.PENDING)
                 .build();
+    }
+
+    public void pay(BigDecimal paymentAmount) {
+        validatePayable();
+        if (paymentAmount == null || paymentAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BusinessException(ErrorCode.REPAYMENT_INVALID_AMOUNT);
+        }
+
+        BigDecimal remainingAmount = getRemainingAmount();
+        if (paymentAmount.compareTo(remainingAmount) > 0) {
+            throw new BusinessException(ErrorCode.REPAYMENT_INVALID_AMOUNT);
+        }
+
+        this.paidTotal = this.paidTotal.add(paymentAmount);
+        if (this.paidTotal.compareTo(totalDue) == 0) {
+            this.status = RepaymentScheduleStatus.PAID;
+            this.paidAt = LocalDateTime.now();
+            return;
+        }
+
+        this.status = RepaymentScheduleStatus.PARTIALLY_PAID;
+    }
+
+    public BigDecimal getRemainingAmount() {
+        return totalDue.subtract(paidTotal);
+    }
+
+    public void validatePayable() {
+        if (!RepaymentScheduleStatus.PENDING.equals(status) && !RepaymentScheduleStatus.OVERDUE.equals(status)
+                && !RepaymentScheduleStatus.PARTIALLY_PAID.equals(status)) {
+            throw new BusinessException(ErrorCode.REPAYMENT_SCHEDULE_INVALID_STATUS);
+        }
     }
 }

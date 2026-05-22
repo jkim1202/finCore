@@ -65,4 +65,21 @@ public class AccountTransaction {
                 .idempotencyKey(idempotencyKey)
                 .build();
     }
+
+    public static AccountTransaction loanRepayment(
+            Account account,
+            BigDecimal amount,
+            Long repaymentHistoryId,
+            String idempotencyKey
+    ) {
+        return AccountTransaction.builder()
+                .account(account)
+                .transactionType(TransactionType.LOAN_REPAYMENT)
+                .amount(amount)
+                .balanceAfter(account.getBalance())
+                .referenceType(TransactionReferenceType.REPAYMENT_HISTORY)
+                .referenceId(repaymentHistoryId)
+                .idempotencyKey(idempotencyKey)
+                .build();
+    }
 }

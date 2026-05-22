@@ -73,6 +73,36 @@ class LoanTest {
                         assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.LOAN_INVALID_STATUS));
     }
 
+    @DisplayName("상환 원금만큼 대출 잔액을 감소시킨다")
+    @Test
+    void repayPrincipalDecreasesOutstandingPrincipal() {
+        Loan loan = Loan.builder()
+                .status(LoanStatus.ACTIVE)
+                .principalAmount(new BigDecimal("1000000.00"))
+                .outstandingPrincipal(new BigDecimal("1000000.00"))
+                .build();
+
+        loan.repayPrincipal(new BigDecimal("300000.00"));
+
+        assertThat(loan.getOutstandingPrincipal()).isEqualByComparingTo("700000.00");
+        assertThat(loan.getStatus()).isEqualTo(LoanStatus.ACTIVE);
+    }
+
+    @DisplayName("잔여 원금을 모두 상환하면 대출을 완납 상태로 변경한다")
+    @Test
+    void repayPrincipalPaysOffLoan() {
+        Loan loan = Loan.builder()
+                .status(LoanStatus.ACTIVE)
+                .principalAmount(new BigDecimal("1000000.00"))
+                .outstandingPrincipal(new BigDecimal("1000000.00"))
+                .build();
+
+        loan.repayPrincipal(new BigDecimal("1000000.00"));
+
+        assertThat(loan.getOutstandingPrincipal()).isEqualByComparingTo("0.00");
+        assertThat(loan.getStatus()).isEqualTo(LoanStatus.PAID_OFF);
+    }
+
     private LoanApplication loanApplication() {
         User user = User.builder()
                 .id(1L)
