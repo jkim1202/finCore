@@ -47,6 +47,37 @@ class RepaymentScheduleTest {
                         assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.REPAYMENT_INVALID_AMOUNT));
     }
 
+    @DisplayName("연체 처리하면 스케줄 상태를 OVERDUE로 바꾸고 연체이자를 총 납부액에 반영한다")
+    @Test
+    void markOverdueUpdatesStatusAndLateInterest() {
+        RepaymentSchedule schedule = schedule();
+
+        schedule.markOverdue(new BigDecimal("1000.00"));
+
+        assertThat(schedule.getStatus()).isEqualTo(RepaymentScheduleStatus.OVERDUE);
+        assertThat(schedule.getLateInterestDue()).isEqualByComparingTo("1000.00");
+        assertThat(schedule.getTotalDue()).isEqualByComparingTo("106000.00");
+    }
+
+    @DisplayName("이미 납부 완료된 스케줄은 연체 처리할 수 없다")
+    @Test
+    void markOverdueRejectsPaidSchedule() {
+        RepaymentSchedule schedule = RepaymentSchedule.builder()
+                .installmentNo(1)
+                .dueDate(LocalDate.of(2026, 6, 22))
+                .principalDue(new BigDecimal("100000.00"))
+                .interestDue(new BigDecimal("5000.00"))
+                .lateInterestDue(BigDecimal.ZERO)
+                .totalDue(new BigDecimal("105000.00"))
+                .paidTotal(new BigDecimal("105000.00"))
+                .status(RepaymentScheduleStatus.PAID)
+                .build();
+
+        assertThatThrownBy(() -> schedule.markOverdue(new BigDecimal("1000.00")))
+                .isInstanceOfSatisfying(BusinessException.class, exception ->
+                        assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.REPAYMENT_SCHEDULE_INVALID_STATUS));
+    }
+
     private RepaymentSchedule schedule() {
         return RepaymentSchedule.builder()
                 .installmentNo(1)
