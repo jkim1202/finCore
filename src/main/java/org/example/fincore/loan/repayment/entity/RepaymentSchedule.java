@@ -108,4 +108,17 @@ public class RepaymentSchedule {
             throw new BusinessException(ErrorCode.REPAYMENT_SCHEDULE_INVALID_STATUS);
         }
     }
+
+    public void markOverdue(BigDecimal lateInterestDue) {
+        if (RepaymentScheduleStatus.PAID.equals(status)) {
+            throw new BusinessException(ErrorCode.REPAYMENT_SCHEDULE_INVALID_STATUS);
+        }
+        if (lateInterestDue == null || lateInterestDue.compareTo(BigDecimal.ZERO) < 0) {
+            throw new BusinessException(ErrorCode.REPAYMENT_INVALID_AMOUNT);
+        }
+
+        this.status = RepaymentScheduleStatus.OVERDUE;
+        this.lateInterestDue = lateInterestDue;
+        this.totalDue = principalDue.add(interestDue).add(lateInterestDue);
+    }
 }

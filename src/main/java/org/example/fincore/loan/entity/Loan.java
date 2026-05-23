@@ -125,4 +125,10 @@ public class Loan {
             throw new BusinessException(ErrorCode.LOAN_INVALID_STATUS);
         }
     }
+
+    public void markOverdueIfNeeded() {
+        if (LoanStatus.ACTIVE.equals(status)) {
+            this.status = LoanStatus.OVERDUE;
+        }
+    }
 }

@@ -103,6 +103,30 @@ class LoanTest {
         assertThat(loan.getStatus()).isEqualTo(LoanStatus.PAID_OFF);
     }
 
+    @DisplayName("활성 대출은 연체 필요 시 OVERDUE 상태로 변경된다")
+    @Test
+    void markOverdueIfNeededUpdatesActiveLoan() {
+        Loan loan = Loan.builder()
+                .status(LoanStatus.ACTIVE)
+                .build();
+
+        loan.markOverdueIfNeeded();
+
+        assertThat(loan.getStatus()).isEqualTo(LoanStatus.OVERDUE);
+    }
+
+    @DisplayName("완납 대출은 연체 처리해도 상태를 변경하지 않는다")
+    @Test
+    void markOverdueIfNeededDoesNotUpdatePaidOffLoan() {
+        Loan loan = Loan.builder()
+                .status(LoanStatus.PAID_OFF)
+                .build();
+
+        loan.markOverdueIfNeeded();
+
+        assertThat(loan.getStatus()).isEqualTo(LoanStatus.PAID_OFF);
+    }
+
     private LoanApplication loanApplication() {
         User user = User.builder()
                 .id(1L)
