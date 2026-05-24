@@ -37,6 +37,19 @@ Spring Boot 기반 금융 코어 백엔드 프로젝트다.
   - `BusinessException`
   - `ErrorCode`
   - `GlobalExceptionHandler`
+- 대출 도메인
+  - 대출 상품 조회
+  - 대출 신청
+  - 관리자 대출 심사
+  - 대출 실행
+  - 상환 스케줄 생성
+  - 회차별 상환
+  - 연체 판정 및 연체 이자 반영
+  - 매일 01:00 KST 연체 점검 스케줄러
+  - 관리자 수동 연체 점검 API
+- Redis 기반 중복 요청 방지
+  - 대출 실행
+  - 회차별 상환
 
 ## Database And Migration
 
@@ -57,17 +70,31 @@ Spring Boot 기반 금융 코어 백엔드 프로젝트다.
 - `POST /api/v1/accounts/{accountId}/withdraw`
 - `GET /api/v1/accounts/{accountId}/transactions`
 - `GET /api/v1/accounts/transactions/{transactionId}`
+- `GET /api/v1/loan-products`
+- `POST /api/v1/loan-applications`
+- `GET /api/v1/loan-applications/{applicationId}`
+- `POST /api/v1/loan-applications/{applicationId}/review`
+- `POST /api/v1/loan-applications/{applicationId}/disbursement`
+- `GET /api/v1/loans/{loanId}/repayment-schedules`
+- `POST /api/v1/loans/{loanId}/repayments`
+- `POST /api/v1/internal/loans/overdue-check`
+
+## MVP API Flow
+
+MVP 시연 및 Postman 검증 순서는 [docs/mvp-api-flow.md](docs/mvp-api-flow.md)에 정리한다.
 
 ## Testing
 
 - 인증 controller/service 테스트
 - 계좌 controller/service/usecase 테스트
 - 사용자 조회 service 테스트
+- 대출 신청/심사/실행/usecase 테스트
+- 상환/연체 계산 및 스케줄러 테스트
 - 테스트 케이스에는 `@DisplayName`으로 시나리오 설명을 기록한다.
 
 ## Next
 
-- Account API 통합 테스트 보강
-- Redis 기반 idempotency 적용
-- Loan Product 조회 API 구현
-- Loan Application / Review 흐름 구현
+- MVP 통합 테스트 보강
+- Swagger/OpenAPI 문서화
+- Postman 컬렉션 정리
+- 동시성/중복 요청 테스트 보강
