@@ -1,5 +1,6 @@
 package org.example.fincore.loan.overdue.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.example.fincore.loan.overdue.dto.OverdueCheckResponseDto;
 import org.example.fincore.loan.overdue.usecase.OverdueCheckUseCase;
@@ -14,6 +15,7 @@ import java.time.LocalDate;
 @RestController
 @RequestMapping("/api/v1/internal/loans")
 @RequiredArgsConstructor
+@Tag(name = "Overdue", description = "연체 점검 API")
 public class OverdueCheckController {
     private final OverdueCheckUseCase overdueCheckUseCase;
 

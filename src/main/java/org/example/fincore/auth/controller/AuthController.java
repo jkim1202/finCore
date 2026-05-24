@@ -1,5 +1,6 @@
 package org.example.fincore.auth.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.example.fincore.auth.dto.*;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/auth")
 @AllArgsConstructor
+@Tag(name = "Auth", description = "회원가입, 로그인, 토큰 재발급 API")
 public class AuthController {
     private final AuthService authService;
 

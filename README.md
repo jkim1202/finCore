@@ -13,6 +13,7 @@ Spring Boot 기반 금융 코어 백엔드 프로젝트다.
 - Flyway
 - Docker Compose
 - JUnit 5 / Mockito / Testcontainers
+- springdoc-openapi / Swagger UI
 
 ## Current Scope
 
@@ -82,6 +83,15 @@ Spring Boot 기반 금융 코어 백엔드 프로젝트다.
 ## MVP API Flow
 
 MVP 시연 및 Postman 검증 순서는 [docs/mvp-api-flow.md](docs/mvp-api-flow.md)에 정리한다.
+IntelliJ HTTP Client 또는 VS Code REST Client로 직접 실행할 수 있는 요청 파일은 [docs/http/fincore-mvp-flow.http](docs/http/fincore-mvp-flow.http)에 둔다.
+
+## API Docs
+
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+- OpenAPI YAML: `http://localhost:8080/v3/api-docs.yaml`
+
+Swagger UI에서 인증이 필요한 API를 호출할 때는 우측 상단 `Authorize`에 로그인 응답의 JWT access token을 입력한다.
 
 ## Testing
 
@@ -95,6 +105,5 @@ MVP 시연 및 Postman 검증 순서는 [docs/mvp-api-flow.md](docs/mvp-api-flow
 ## Next
 
 - MVP 통합 테스트 보강
-- Swagger/OpenAPI 문서화
 - Postman 컬렉션 정리
 - 동시성/중복 요청 테스트 보강
