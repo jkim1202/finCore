@@ -12,8 +12,8 @@
 @adminPassword = password1234
 
 ### Admin account note
-### Registration creates CUSTOMER users by default.
-### Before running admin APIs, create or promote an ADMIN user in the database.
+### Demo admin is seeded by Flyway V3__seed_demo_admin.sql.
+### email: admin@example.com / password: password1234
 
 ### 1. Customer register
 POST {{host}}/api/v1/auth/register
@@ -48,6 +48,13 @@ Authorization: Bearer {{customerAccessToken}}
     client.global.set("accountId", response.body.accountId);
     client.global.set("accountNumber", response.body.accountNumber);
 %}
+#### 3. get account
+#GET {{host}}/api/v1/accounts/1
+#Authorization: Bearer {{customerAccessToken}}
+#
+#### 3. get account transactions
+#GET {{host}}/api/v1/accounts/1/transactions?page=0&size=10
+#Authorization: Bearer {{customerAccessToken}}
 
 ### 4. Deposit
 POST {{host}}/api/v1/accounts/{{accountId}}/deposit
@@ -74,16 +81,15 @@ Content-Type: application/json
 {
   "loanProductId": {{loanProductId}},
   "disbursementAccount": "{{accountNumber}}",
-  "requestedAmount": 5000000,
+  "requestedAmount": 3000000,
   "requestedTermMonths": 12,
   "annualIncome": 50000000,
   "existingDebtAmount": 10000000
 }
 
-### 7. Set application id
-### Current create response does not include applicationId.
-### Set this value from the created loan_application row before running review/disbursement.
-@applicationId = 1
+> {%
+    client.global.set("applicationId", response.body.applicationId);
+%}
 
 ### 8. Get loan application
 GET {{host}}/api/v1/loan-applications/{{applicationId}}
@@ -128,6 +134,18 @@ Authorization: Bearer {{customerAccessToken}}
 POST {{host}}/api/v1/loans/{{loanId}}/repayments
 Authorization: Bearer {{customerAccessToken}}
 Idempotency-Key: repayment-{{loanId}}-{{scheduleId}}-001
+Content-Type: application/json
+
+{
+  "accountId": {{accountId}},
+  "scheduleId": {{scheduleId}},
+  "paymentAmount": {{paymentAmount}}
+}
+
+### 13-1. Repay first schedule
+POST {{host}}/api/v1/loans/1/repayments
+Authorization: Bearer {{customerAccessToken}}
+Idempotency-Key: repayment-1}-{{scheduleId}}-001
 Content-Type: application/json
 
 {
