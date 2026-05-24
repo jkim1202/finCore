@@ -45,7 +45,7 @@ public class SecurityConfig {
                                 request.requestMatchers("/api/v1/auth/**",          // register/login/refresh
                                                 "/actuator/health")
                                         .permitAll()
-                                        .requestMatchers("/api/admin/**")
+                                        .requestMatchers("/api/admin/**", "/api/v1/internal/**")
                                         .hasRole("ADMIN")
                                         .anyRequest()
                                         .authenticated())
