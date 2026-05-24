@@ -84,6 +84,12 @@ Spring Boot 기반 금융 코어 백엔드 프로젝트다.
 
 MVP 시연 및 Postman 검증 순서는 [docs/mvp-api-flow.md](docs/mvp-api-flow.md)에 정리한다.
 IntelliJ HTTP Client 또는 VS Code REST Client로 직접 실행할 수 있는 요청 파일은 [docs/http/fincore-mvp-flow.http](docs/http/fincore-mvp-flow.http)에 둔다.
+Postman 시연용 collection과 environment는 `postman/` 디렉터리에 둔다.
+
+Postman import 대상:
+
+- `postman/fincore-mvp.postman_collection.json`
+- `postman/fincore-local.postman_environment.json`
 
 ## API Docs
 
@@ -92,6 +98,12 @@ IntelliJ HTTP Client 또는 VS Code REST Client로 직접 실행할 수 있는 �
 - OpenAPI YAML: `http://localhost:8080/v3/api-docs.yaml`
 
 Swagger UI에서 인증이 필요한 API를 호출할 때는 우측 상단 `Authorize`에 로그인 응답의 JWT access token을 입력한다.
+
+## Demo Account
+
+- Admin email: `admin@example.com`
+- Admin password: `password1234`
+- Admin 계정은 Flyway `V3__seed_demo_admin.sql`에서 생성한다.
 
 ## Testing
 

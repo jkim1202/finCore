@@ -79,6 +79,7 @@ class LoanApplicationControllerTest {
     void createLoanApplicationReturnsCreatedApplication() throws Exception {
         when(loanApplyUseCase.applyLoan(any(), nullable(FinCoreUserDetails.class)))
                 .thenReturn(new LoanApplicationResponseDto(
+                        1L,
                         "Kim User",
                         "Standard Credit Loan",
                         "110-000-000001",
@@ -101,6 +102,7 @@ class LoanApplicationControllerTest {
                                 }
                                 """))
                 .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.applicationId").value(1))
                 .andExpect(jsonPath("$.userName").value("Kim User"))
                 .andExpect(jsonPath("$.loanProductName").value("Standard Credit Loan"))
                 .andExpect(jsonPath("$.disbursementAccountNumber").value("110-000-000001"))
