@@ -1,5 +1,6 @@
 package org.example.fincore.account.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.example.fincore.account.dto.*;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/accounts")
 @AllArgsConstructor
+@Tag(name = "Accounts", description = "계좌 생성, 조회, 입금, 출금 API")
 public class AccountController {
     private final AccountCreateUseCase accountCreateUseCase;
     private final AccountQueryUseCase accountQueryUseCase;

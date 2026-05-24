@@ -43,7 +43,11 @@ public class SecurityConfig {
                 .authorizeHttpRequests(
                         request ->
                                 request.requestMatchers("/api/v1/auth/**",          // register/login/refresh
-                                                "/actuator/health")
+                                                "/actuator/health",
+                                                "/swagger-ui.html",
+                                                "/swagger-ui/**",
+                                                "/v3/api-docs/**",
+                                                "/v3/api-docs.yaml")
                                         .permitAll()
                                         .requestMatchers("/api/admin/**", "/api/v1/internal/**")
                                         .hasRole("ADMIN")

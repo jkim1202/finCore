@@ -1,6 +1,7 @@
 # MVP API Flow
 
 이 문서는 현재 구현된 API 기준의 MVP 시연 순서를 정리한다.
+직접 실행 가능한 HTTP 요청 파일은 `docs/http/fincore-mvp-flow.http`에 둔다.
 
 ## Preconditions
 
@@ -222,6 +223,5 @@ Authorization: Bearer {customerAccessToken}
 
 ## Current Gap
 
-- Swagger/OpenAPI 문서화가 아직 없다.
 - 전체 MVP 흐름을 하나로 검증하는 통합 테스트가 아직 부족하다.
 - 동일 계좌 출금, 동일 회차 상환, 동일 대출 실행에 대한 동시성 테스트가 추가로 필요하다.

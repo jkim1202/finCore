@@ -1,5 +1,6 @@
 package org.example.fincore.loan.repayment.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.fincore.loan.repayment.dto.LoanRepaymentRequestDto;
@@ -23,6 +24,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/loans")
 @RequiredArgsConstructor
+@Tag(name = "Repayments", description = "상환 스케줄 조회와 회차 상환 API")
 public class RepaymentController {
     private final LoanRepaymentUseCase loanRepaymentUseCase;
     private final LoanRepaymentScheduleQueryUseCase loanRepaymentScheduleQueryUseCase;

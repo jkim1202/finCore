@@ -1,5 +1,6 @@
 package org.example.fincore.loan.product.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.example.fincore.loan.product.dto.LoanProductsSearchRequestDto;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/loan-products")
 @AllArgsConstructor
+@Tag(name = "Loan Products", description = "대출 상품 조회 API")
 public class LoanProductController {
     private final LoanProductService loanService;
 
