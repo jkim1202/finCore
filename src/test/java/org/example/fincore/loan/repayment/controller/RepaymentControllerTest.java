@@ -3,7 +3,9 @@ package org.example.fincore.loan.repayment.controller;
 import org.example.fincore.common.exception.GlobalExceptionHandler;
 import org.example.fincore.loan.entity.LoanStatus;
 import org.example.fincore.loan.repayment.dto.LoanRepaymentResponseDto;
+import org.example.fincore.loan.repayment.dto.RepaymentScheduleResponseDto;
 import org.example.fincore.loan.repayment.entity.RepaymentScheduleStatus;
+import org.example.fincore.loan.repayment.usecase.LoanRepaymentScheduleQueryUseCase;
 import org.example.fincore.loan.repayment.usecase.LoanRepaymentUseCase;
 import org.example.fincore.security.FinCoreUserDetails;
 import org.example.fincore.user.entity.UserStatus;
@@ -35,6 +37,7 @@ import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -47,17 +50,75 @@ class RepaymentControllerTest {
     @Mock
     private LoanRepaymentUseCase loanRepaymentUseCase;
 
+    @Mock
+    private LoanRepaymentScheduleQueryUseCase loanRepaymentScheduleQueryUseCase;
+
     @BeforeEach
     void setUp() {
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
 
         mockMvc = MockMvcBuilders
-                .standaloneSetup(new RepaymentController(loanRepaymentUseCase))
+                .standaloneSetup(new RepaymentController(loanRepaymentUseCase, loanRepaymentScheduleQueryUseCase))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .setValidator(validator)
                 .setCustomArgumentResolvers(authenticationPrincipalResolver())
                 .build();
+    }
+
+    @DisplayName("상환 스케줄 목록 조회가 성공하면 회차별 스케줄을 200으로 반환한다")
+    @Test
+    void getRepaymentSchedulesReturnsSchedules() throws Exception {
+        when(loanRepaymentScheduleQueryUseCase.getRepaymentSchedules(
+                eq(1L),
+                nullable(FinCoreUserDetails.class)
+        ))
+                .thenReturn(List.of(
+                        new RepaymentScheduleResponseDto(
+                                100L,
+                                1,
+                                java.time.LocalDate.of(2026, 6, 22),
+                                new BigDecimal("100000.00"),
+                                new BigDecimal("5000.00"),
+                                BigDecimal.ZERO,
+                                new BigDecimal("105000.00"),
+                                BigDecimal.ZERO,
+                                new BigDecimal("105000.00"),
+                                RepaymentScheduleStatus.PENDING,
+                                null
+                        ),
+                        new RepaymentScheduleResponseDto(
+                                101L,
+                                2,
+                                java.time.LocalDate.of(2026, 7, 22),
+                                new BigDecimal("100000.00"),
+                                new BigDecimal("4500.00"),
+                                BigDecimal.ZERO,
+                                new BigDecimal("104500.00"),
+                                BigDecimal.ZERO,
+                                new BigDecimal("104500.00"),
+                                RepaymentScheduleStatus.PENDING,
+                                null
+                        )
+                ));
+
+        mockMvc.perform(get("/api/v1/loans/1/repayment-schedules"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].scheduleId").value(100))
+                .andExpect(jsonPath("$[0].installmentNo").value(1))
+                .andExpect(jsonPath("$[0].dueDate").value("2026-06-22"))
+                .andExpect(jsonPath("$[0].principalDue").value(100000))
+                .andExpect(jsonPath("$[0].interestDue").value(5000))
+                .andExpect(jsonPath("$[0].totalDue").value(105000))
+                .andExpect(jsonPath("$[0].remainingAmount").value(105000))
+                .andExpect(jsonPath("$[0].status").value("PENDING"))
+                .andExpect(jsonPath("$[1].scheduleId").value(101))
+                .andExpect(jsonPath("$[1].installmentNo").value(2));
+
+        verify(loanRepaymentScheduleQueryUseCase).getRepaymentSchedules(
+                eq(1L),
+                nullable(FinCoreUserDetails.class)
+        );
     }
 
     @DisplayName("대출 상환 요청이 성공하면 상환 결과를 200으로 반환한다")

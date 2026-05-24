@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface RepaymentScheduleRepository extends JpaRepository<RepaymentSchedule, Long> {
+    List<RepaymentSchedule> findAllByLoanLoanIdOrderByInstallmentNoAsc(Long loanId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             select rs from RepaymentSchedule rs

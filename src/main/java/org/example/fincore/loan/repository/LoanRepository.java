@@ -13,6 +13,13 @@ public interface LoanRepository extends JpaRepository<Loan, Long> {
     @Query("select count(l) > 0 from Loan l where l.application.application_id = :applicationId")
     boolean existsByApplicationId(@Param("applicationId") Long applicationId);
 
+    @Query("""
+            select l from Loan l
+            join fetch l.user
+            where l.loanId = :loanId
+            """)
+    Optional<Loan> findByIdWithUser(@Param("loanId") Long loanId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             select l from Loan l
