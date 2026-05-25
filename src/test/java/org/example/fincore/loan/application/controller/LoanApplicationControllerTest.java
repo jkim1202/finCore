@@ -35,6 +35,7 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.nullable;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -77,7 +78,7 @@ class LoanApplicationControllerTest {
     @DisplayName("대출 신청 요청이 성공하면 생성된 신청 정보를 201로 반환한다")
     @Test
     void createLoanApplicationReturnsCreatedApplication() throws Exception {
-        when(loanApplyUseCase.applyLoan(any(), nullable(FinCoreUserDetails.class)))
+        when(loanApplyUseCase.applyLoan(any(), nullable(FinCoreUserDetails.class), eq("loan-apply-001")))
                 .thenReturn(new LoanApplicationResponseDto(
                         1L,
                         "Kim User",
@@ -91,6 +92,7 @@ class LoanApplicationControllerTest {
 
         mockMvc.perform(post("/api/v1/loan-applications")
                         .contentType(MediaType.APPLICATION_JSON)
+                        .header("Idempotency-Key", "loan-apply-001")
                         .content("""
                                 {
                                   "loanProductId": 1,
@@ -110,7 +112,7 @@ class LoanApplicationControllerTest {
                 .andExpect(jsonPath("$.requestedTermMonths").value(12))
                 .andExpect(jsonPath("$.status").value("SUBMITTED"));
 
-        verify(loanApplyUseCase).applyLoan(any(), nullable(FinCoreUserDetails.class));
+        verify(loanApplyUseCase).applyLoan(any(), nullable(FinCoreUserDetails.class), eq("loan-apply-001"));
     }
 
     @DisplayName("대출 신청 필수값이 누락되면 400 공통 입력 오류를 반환한다")

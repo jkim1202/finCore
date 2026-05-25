@@ -28,11 +28,12 @@ public class LoanApplicationController {
     @PostMapping("")
     public ResponseEntity<LoanApplicationResponseDto> createLoanApplication(
             @Valid @RequestBody LoanApplicationRequestDto loanApplicationRequestDto,
-            @AuthenticationPrincipal FinCoreUserDetails userDetails
+            @AuthenticationPrincipal FinCoreUserDetails userDetails,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey
     ){
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(loanApplyUseCase.applyLoan(loanApplicationRequestDto, userDetails));
+                .body(loanApplyUseCase.applyLoan(loanApplicationRequestDto, userDetails, idempotencyKey));
     }
 
     @GetMapping("/{applicationId}")

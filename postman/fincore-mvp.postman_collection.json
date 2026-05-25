@@ -249,6 +249,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "loan-apply-001"
           }
         ],
         "body": {
