@@ -34,6 +34,7 @@ public enum ErrorCode {
     LOAN_APPLICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "LOAN_APPLICATION_001", "해당 대출 신청을 찾을 수 없습니다."),
     LOAN_APPLICATION_ACCESS_DENIED(HttpStatus.FORBIDDEN, "LOAN_APPLICATION_002", "해당 대출 신청을 조회할 권한이 없습니다."),
     LOAN_APPLICATION_INVALID_STATUS(HttpStatus.BAD_REQUEST, "LOAN_APPLICATION_003", "대출 신청 상태가 유효하지 않습니다."),
+    LOAN_APPLICATION_ALREADY_IN_PROGRESS(HttpStatus.CONFLICT, "LOAN_APPLICATION_004", "진행 중인 대출 신청이 있습니다."),
 
     LOAN_REVIEW_INVALID_APPROVED_AMOUNT(HttpStatus.BAD_REQUEST, "LOAN_REVIEW_001", "심사 승인 금액이 유효하지 않습니다."),
     LOAN_REVIEW_ALREADY_EXISTS(HttpStatus.CONFLICT, "LOAN_REVIEW_002", "이미 심사된 대출 신청입니다."),
@@ -45,6 +46,7 @@ public enum ErrorCode {
     LOAN_INVALID_DISBURSEMENT_AMOUNT(HttpStatus.BAD_REQUEST, "LOAN_003", "대출 실행 금액이 유효하지 않습니다."),
     LOAN_NOT_FOUND(HttpStatus.NOT_FOUND, "LOAN_004", "대출을 찾을 수 없습니다."),
     LOAN_ACCESS_DENIED(HttpStatus.FORBIDDEN, "LOAN_005", "해당 대출을 처리할 권한이 없습니다."),
+    LOAN_ALREADY_IN_PROGRESS(HttpStatus.CONFLICT, "LOAN_006", "진행 중인 대출이 있습니다."),
 
     REPAYMENT_SCHEDULE_NOT_FOUND(HttpStatus.NOT_FOUND, "REPAYMENT_001", "상환 스케줄을 찾을 수 없습니다."),
     REPAYMENT_SCHEDULE_INVALID_STATUS(HttpStatus.BAD_REQUEST, "REPAYMENT_002", "상환할 수 없는 스케줄 상태입니다."),

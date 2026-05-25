@@ -5,6 +5,8 @@ import org.example.fincore.account.entity.AccountStatus;
 import org.example.fincore.account.service.AccountService;
 import org.example.fincore.common.exception.BusinessException;
 import org.example.fincore.common.exception.ErrorCode;
+import org.example.fincore.common.idempotency.IdempotencyKeyManager;
+import org.example.fincore.loan.application.component.LoanApplicationEligibilityChecker;
 import org.example.fincore.loan.application.dto.LoanApplicationRequestDto;
 import org.example.fincore.loan.application.dto.LoanApplicationResponseDto;
 import org.example.fincore.loan.application.entity.LoanApplication;
@@ -33,6 +35,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -49,6 +52,12 @@ class LoanApplyUseCaseTest {
     private UserReader userReader;
 
     @Mock
+    private IdempotencyKeyManager idempotencyKeyManager;
+
+    @Mock
+    private LoanApplicationEligibilityChecker loanApplicationEligibilityChecker;
+
+    @Mock
     private LoanProductService loanProductService;
 
     @Mock
@@ -59,6 +68,8 @@ class LoanApplyUseCaseTest {
         loanApplyUseCase = new LoanApplyUseCase(
                 accountService,
                 userReader,
+                idempotencyKeyManager,
+                loanApplicationEligibilityChecker,
                 loanProductService,
                 loanApplicationRepository
         );
@@ -73,13 +84,17 @@ class LoanApplyUseCaseTest {
         Account account = account(user);
         LoanApplicationRequestDto request = request();
         when(userReader.getActiveUser(userDetails)).thenReturn(user);
+        when(idempotencyKeyManager.acquire("loan-application", user.getId(), "loan-apply-001"))
+                .thenReturn("redis-key");
         when(loanProductService.getLoanProduct(loanProduct.getLoanProductId())).thenReturn(loanProduct);
         when(accountService.findAccountByAccountNumberAndUser(account.getAccountNumber(), user)).thenReturn(account);
         when(loanApplicationRepository.save(org.mockito.ArgumentMatchers.any(LoanApplication.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        LoanApplicationResponseDto response = loanApplyUseCase.applyLoan(request, userDetails);
+        LoanApplicationResponseDto response = loanApplyUseCase.applyLoan(request, userDetails, "loan-apply-001");
 
+        verify(loanApplicationEligibilityChecker).validateCanApply(user);
+        verify(idempotencyKeyManager).complete("redis-key");
         ArgumentCaptor<LoanApplication> captor = ArgumentCaptor.forClass(LoanApplication.class);
         verify(loanApplicationRepository).save(captor.capture());
         LoanApplication savedApplication = captor.getValue();
@@ -106,7 +121,7 @@ class LoanApplyUseCaseTest {
         when(loanProductService.getLoanProduct(request.loanProductId()))
                 .thenThrow(new BusinessException(ErrorCode.LOAN_PRODUCT_NOT_FOUNT));
 
-        assertThatThrownBy(() -> loanApplyUseCase.applyLoan(request, userDetails))
+        assertThatThrownBy(() -> loanApplyUseCase.applyLoan(request, userDetails, null))
                 .isInstanceOfSatisfying(BusinessException.class, exception ->
                         assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.LOAN_PRODUCT_NOT_FOUNT));
 
@@ -125,11 +140,54 @@ class LoanApplyUseCaseTest {
         when(accountService.findAccountByAccountNumberAndUser(request.disbursementAccount(), user))
                 .thenThrow(new BusinessException(ErrorCode.ACCOUNT_NOT_FOUND));
 
-        assertThatThrownBy(() -> loanApplyUseCase.applyLoan(request, userDetails))
+        assertThatThrownBy(() -> loanApplyUseCase.applyLoan(request, userDetails, null))
                 .isInstanceOfSatisfying(BusinessException.class, exception ->
                         assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.ACCOUNT_NOT_FOUND));
 
         verifyNoInteractions(loanApplicationRepository);
+    }
+
+    @DisplayName("진행 중인 대출 신청이 있으면 신청 저장 없이 예외를 전파한다")
+    @Test
+    void applyLoanRejectsInProgressApplication() {
+        FinCoreUserDetails userDetails = userDetails(1L);
+        User user = user(1L);
+        LoanProduct loanProduct = loanProduct();
+        Account account = account(user);
+        LoanApplicationRequestDto request = request();
+        when(userReader.getActiveUser(userDetails)).thenReturn(user);
+        when(idempotencyKeyManager.acquire("loan-application", user.getId(), "loan-apply-001"))
+                .thenReturn("redis-key");
+        when(loanProductService.getLoanProduct(request.loanProductId())).thenReturn(loanProduct);
+        when(accountService.findAccountByAccountNumberAndUser(request.disbursementAccount(), user)).thenReturn(account);
+        doThrow(new BusinessException(ErrorCode.LOAN_APPLICATION_ALREADY_IN_PROGRESS))
+                .when(loanApplicationEligibilityChecker).validateCanApply(user);
+
+        assertThatThrownBy(() -> loanApplyUseCase.applyLoan(request, userDetails, "loan-apply-001"))
+                .isInstanceOfSatisfying(BusinessException.class, exception ->
+                        assertThat(exception.getErrorCode())
+                                .isEqualTo(ErrorCode.LOAN_APPLICATION_ALREADY_IN_PROGRESS));
+
+        verify(idempotencyKeyManager).release("redis-key");
+        verifyNoInteractions(loanApplicationRepository);
+    }
+
+    @DisplayName("같은 idempotency key가 처리 중이면 신청 흐름을 시작하지 않는다")
+    @Test
+    void applyLoanRejectsDuplicateRequest() {
+        FinCoreUserDetails userDetails = userDetails(1L);
+        User user = user(1L);
+        LoanApplicationRequestDto request = request();
+        when(userReader.getActiveUser(userDetails)).thenReturn(user);
+        when(idempotencyKeyManager.acquire("loan-application", user.getId(), "loan-apply-001"))
+                .thenThrow(new BusinessException(ErrorCode.COMMON_DUPLICATE_REQUEST));
+
+        assertThatThrownBy(() -> loanApplyUseCase.applyLoan(request, userDetails, "loan-apply-001"))
+                .isInstanceOfSatisfying(BusinessException.class, exception ->
+                        assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.COMMON_DUPLICATE_REQUEST));
+
+        verifyNoInteractions(loanProductService, accountService, loanApplicationEligibilityChecker,
+                loanApplicationRepository);
     }
 
     @DisplayName("신청 조건이 상품 정책에 맞지 않으면 신청 저장 없이 예외를 전파한다")
@@ -151,7 +209,7 @@ class LoanApplyUseCaseTest {
         when(loanProductService.getLoanProduct(request.loanProductId())).thenReturn(loanProduct);
         when(accountService.findAccountByAccountNumberAndUser(request.disbursementAccount(), user)).thenReturn(account);
 
-        assertThatThrownBy(() -> loanApplyUseCase.applyLoan(request, userDetails))
+        assertThatThrownBy(() -> loanApplyUseCase.applyLoan(request, userDetails, null))
                 .isInstanceOfSatisfying(BusinessException.class, exception ->
                         assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.LOAN_PRODUCT_INVALID_LOAN_AMOUNT));
 
