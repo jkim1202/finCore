@@ -172,6 +172,39 @@ class AccountServiceTest {
                         assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.ACCOUNT_BALANCE_NOT_ENOUGH));
     }
 
+    @DisplayName("조건부 UPDATE 출금이 성공하면 최신 잔액으로 거래내역을 저장한다")
+    @Test
+    void withdrawAtomicallyStoresTransactionAfterConditionalUpdate() {
+        User user = user(1L, UserStatus.ACTIVE);
+        Account account = account(10L, user, AccountStatus.ACTIVE, BigDecimal.valueOf(600));
+        when(accountRepository.withdrawIfEnoughBalance(account.getId(), user.getId(), BigDecimal.valueOf(400)))
+                .thenReturn(1);
+        when(accountRepository.findById(account.getId())).thenReturn(Optional.of(account));
+        when(accountTransactionRepository.save(any(AccountTransaction.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        AccountTransaction transaction = accountService.withdrawAtomically(user, account.getId(), BigDecimal.valueOf(400));
+
+        assertThat(transaction.getTransactionType()).isEqualTo(TransactionType.WITHDRAWAL);
+        assertThat(transaction.getAmount()).isEqualByComparingTo("400");
+        assertThat(transaction.getBalanceAfter()).isEqualByComparingTo("600");
+        verify(accountRepository).withdrawIfEnoughBalance(account.getId(), user.getId(), BigDecimal.valueOf(400));
+    }
+
+    @DisplayName("조건부 UPDATE 출금이 실패하고 계좌가 정상이면 잔액 부족으로 거부한다")
+    @Test
+    void withdrawAtomicallyRejectsInsufficientBalance() {
+        User user = user(1L, UserStatus.ACTIVE);
+        Account account = account(10L, user, AccountStatus.ACTIVE, BigDecimal.valueOf(100));
+        when(accountRepository.withdrawIfEnoughBalance(account.getId(), user.getId(), BigDecimal.valueOf(101)))
+                .thenReturn(0);
+        when(accountRepository.findById(account.getId())).thenReturn(Optional.of(account));
+
+        assertThatThrownBy(() -> accountService.withdrawAtomically(user, account.getId(), BigDecimal.valueOf(101)))
+                .isInstanceOfSatisfying(BusinessException.class, exception ->
+                        assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.ACCOUNT_BALANCE_NOT_ENOUGH));
+    }
+
     private User user(Long id, UserStatus status) {
         return User.builder()
                 .id(id)

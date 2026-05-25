@@ -101,6 +101,27 @@ public class AccountService {
         return accountTransactionRepository.save(accountTransaction);
     }
 
+    public AccountTransaction withdrawAtomically(User user, Long accountId, BigDecimal amount) {
+        int updatedRows = accountRepository.withdrawIfEnoughBalance(accountId, user.getId(), amount);
+        if (updatedRows == 0) {
+            throwWithdrawFailure(user, accountId);
+        }
+
+        Account account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.ACCOUNT_NOT_FOUND));
+
+        AccountTransaction accountTransaction = AccountTransaction
+                .builder()
+                .account(account)
+                .transactionType(TransactionType.WITHDRAWAL)
+                .amount(amount)
+                .balanceAfter(account.getBalance())
+                .idempotencyKey(null)
+                .build();
+
+        return accountTransactionRepository.save(accountTransaction);
+    }
+
     public Account findAccountByAccountNumberAndUser(String accountNumber, User user) {
         Account account = accountRepository.findByAccountNumber(accountNumber)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ACCOUNT_NOT_FOUND));
@@ -110,5 +131,15 @@ public class AccountService {
         validateAccountStatusValid(account);
 
         return account;
+    }
+
+    private void throwWithdrawFailure(User user, Long accountId) {
+        Account account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.ACCOUNT_NOT_FOUND));
+
+        validateUserOwnsAccount(user, account);
+        validateAccountStatusValid(account);
+
+        throw new BusinessException(ErrorCode.ACCOUNT_BALANCE_NOT_ENOUGH);
     }
 }
