@@ -148,7 +148,7 @@ class LoanApplicationReviewUseCaseTest {
     private LoanApplication loanApplication(BigDecimal requestedAmount, BigDecimal annualIncome, BigDecimal existingDebtAmount) {
         User user = user(1L, UserRole.CUSTOMER);
         return LoanApplication.builder()
-                .application_id(1L)
+                .applicationId(1L)
                 .user(user)
                 .loanProduct(loanProduct())
                 .disbursementAccount(account(user))

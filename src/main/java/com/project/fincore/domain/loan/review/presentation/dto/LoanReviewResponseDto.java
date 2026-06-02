@@ -20,7 +20,7 @@ public record LoanReviewResponseDto(
     public static LoanReviewResponseDto from(LoanReview loanReview) {
         return new LoanReviewResponseDto(
                 loanReview.getReviewId(),
-                loanReview.getApplication().getApplication_id(),
+                loanReview.getApplication().getApplicationId(),
                 loanReview.getDecision(),
                 loanReview.getApprovedLimit(),
                 loanReview.getApprovedAmount(),

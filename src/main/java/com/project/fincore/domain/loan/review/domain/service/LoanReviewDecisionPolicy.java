@@ -24,7 +24,8 @@ public class LoanReviewDecisionPolicy {
         BigDecimal approvedLimit = creditLimitCalculator.calculate(application, policy);
 
         // 상환 능력 판단 전에 최소 소득 기준을 먼저 확인합니다.
-        if (application.getAnnualIncome().compareTo(policy.minimumAnnualIncome()) < 0) {
+        BigDecimal annualIncome = application.getAnnualIncome();
+        if (annualIncome == null || application.getAnnualIncome().compareTo(policy.minimumAnnualIncome()) < 0) {
             return LoanReviewEvaluation.rejected(approvedLimit, "MINIMUM_INCOME_NOT_MET", dti, policy);
         }
 

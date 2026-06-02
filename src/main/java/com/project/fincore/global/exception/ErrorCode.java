@@ -21,15 +21,16 @@ public enum ErrorCode {
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "USER_001", "사용자를 찾을 수 없습니다."),
     USER_EMAIL_ALREADY_EXISTS(HttpStatus.CONFLICT, "USER_002", "이미 사용 중인 이메일입니다."),
 
-    ACCOUNT_NOT_FOUND(HttpStatus.CONFLICT, "ACCOUNT_001", "해당 계좌를 찾을 수 없습니다."),
+    ACCOUNT_NOT_FOUND(HttpStatus.NOT_FOUND, "ACCOUNT_001", "해당 계좌를 찾을 수 없습니다."),
     ACCOUNT_NOT_BELONG_TO_USER(HttpStatus.FORBIDDEN, "ACCOUNT_002", "해당 계좌를 조회할 권한이 없습니다."),
     ACCOUNT_STATUS_NOT_ACTIVE(HttpStatus.FORBIDDEN, "ACCOUNT_003", "해당 계좌는 현재 사용할 수 없습니다."),
     ACCOUNT_BALANCE_NOT_ENOUGH(HttpStatus.BAD_REQUEST, "ACCOUNT_004", "계좌 잔액이 부족합니다."),
 
-    LOAN_PRODUCT_NOT_FOUNT(HttpStatus.NOT_FOUND, "LOAN_PRODUCT_001", "대출 상품을 찾을 수 없습니다."),
+    LOAN_PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "LOAN_PRODUCT_001", "대출 상품을 찾을 수 없습니다."),
     LOAN_PRODUCT_NOT_ACTIVE(HttpStatus.FORBIDDEN, "LOAN_PRODUCT_002", "해당 상품은 현재 비활성 상태입니다."),
     LOAN_PRODUCT_INVALID_LOAN_AMOUNT(HttpStatus.BAD_REQUEST, "LOAN_PRODUCT_003", "신청 금액이 유효하지 않습니다."),
     LOAN_PRODUCT_INVALID_LOAN_TERM_MONTHS(HttpStatus.BAD_REQUEST, "LOAN_PRODUCT_004", "신청 상환 기간이 유효하지 않습니다."),
+    LOAN_PRODUCT_INVALID_INTEREST_RATE(HttpStatus.BAD_REQUEST, "LOAN_PRODUCT_005", "대출 금리가 유호하지 않습니다."),
 
     LOAN_APPLICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "LOAN_APPLICATION_001", "해당 대출 신청을 찾을 수 없습니다."),
     LOAN_APPLICATION_ACCESS_DENIED(HttpStatus.FORBIDDEN, "LOAN_APPLICATION_002", "해당 대출 신청을 조회할 권한이 없습니다."),

@@ -180,7 +180,7 @@ class LoanDisbursementUseCaseTest {
 
     private LoanApplication loanApplication(User user, Account account) {
         return LoanApplication.builder()
-                .application_id(1L)
+                .applicationId(1L)
                 .user(user)
                 .loanProduct(loanProduct())
                 .disbursementAccount(account)

@@ -16,7 +16,7 @@ public interface LoanApplicationRepository extends JpaRepository<LoanApplication
             join fetch la.user
             join fetch la.loanProduct
             join fetch la.disbursementAccount
-            where la.application_id = :applicationId
+            where la.applicationId = :applicationId
             """)
     Optional<LoanApplication> findByIdForUpdateWithDetails(@Param("applicationId") Long applicationId);
 }

@@ -22,7 +22,7 @@ public record LoanApplicationSearchResponseDto(
 ) {
     public static LoanApplicationSearchResponseDto from(LoanApplication loanApplication) {
         return new LoanApplicationSearchResponseDto(
-                loanApplication.getApplication_id(),
+                loanApplication.getApplicationId(),
                 loanApplication.getUser().getId(),
                 loanApplication.getUser().getName(),
                 loanApplication.getLoanProduct().getLoanProductId(),

@@ -20,7 +20,7 @@ public record LoanDisbursementResponseDto(
     public static LoanDisbursementResponseDto of(Loan loan, int scheduleCount) {
         return new LoanDisbursementResponseDto(
                 loan.getLoanId(),
-                loan.getApplication().getApplication_id(),
+                loan.getApplication().getApplicationId(),
                 loan.getPrincipalAmount(),
                 loan.getDisbursementAccount().getAccountNumber(),
                 loan.getStatus(),

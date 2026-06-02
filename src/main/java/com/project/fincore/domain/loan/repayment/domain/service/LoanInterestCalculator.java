@@ -1,5 +1,7 @@
 package com.project.fincore.domain.loan.repayment.domain.service;
 
+import com.project.fincore.global.exception.BusinessException;
+import com.project.fincore.global.exception.ErrorCode;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -17,15 +19,25 @@ public class LoanInterestCalculator {
     }
 
     public BigDecimal calculateMonthlyPayment(BigDecimal principal, BigDecimal annualRate, int termMonths) {
+        if (termMonths <= 0) {
+            throw new BusinessException(ErrorCode.LOAN_PRODUCT_INVALID_LOAN_TERM_MONTHS);
+        }
+        if (principal == null || principal.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BusinessException(ErrorCode.LOAN_PRODUCT_INVALID_LOAN_AMOUNT);
+        }
+        if (annualRate == null || annualRate.compareTo(BigDecimal.ZERO) < 0) {
+            throw new BusinessException(ErrorCode.LOAN_PRODUCT_INVALID_INTEREST_RATE);
+        }
         BigDecimal monthlyRate = calculateMonthlyRate(annualRate);
         if (monthlyRate.compareTo(BigDecimal.ZERO) == 0) {
             return principal.divide(new BigDecimal(termMonths), 2, RoundingMode.HALF_UP);
         }
 
-        double rate = monthlyRate.doubleValue();
-        double factor = Math.pow(1 + rate, termMonths);
-        double payment = principal.doubleValue() * rate * factor / (factor - 1);
-        return BigDecimal.valueOf(payment).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal onePlusRate = BigDecimal.ONE.add(monthlyRate);
+        BigDecimal factor = onePlusRate.pow(termMonths);
+        BigDecimal numerator = principal.multiply(monthlyRate).multiply(factor);
+        BigDecimal denominator = factor.subtract(BigDecimal.ONE);
+        return numerator.divide(denominator, 2, RoundingMode.HALF_UP);
     }
 
     public BigDecimal calculateMonthlyInterest(BigDecimal outstandingPrincipal, BigDecimal monthlyRate) {

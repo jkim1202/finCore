@@ -101,7 +101,7 @@ class LoanReviewDecisionPolicyTest {
     private LoanApplication loanApplication(BigDecimal requestedAmount, BigDecimal annualIncome, BigDecimal existingDebtAmount) {
         User user = user();
         return LoanApplication.builder()
-                .application_id(1L)
+                .applicationId(1L)
                 .user(user)
                 .loanProduct(loanProduct())
                 .disbursementAccount(account(user))

@@ -102,7 +102,7 @@ class LoanApplicationReaderTest {
 
     private LoanApplication loanApplication(User user) {
         return LoanApplication.builder()
-                .application_id(1L)
+                .applicationId(1L)
                 .user(user)
                 .loanProduct(loanProduct())
                 .disbursementAccount(account(user))

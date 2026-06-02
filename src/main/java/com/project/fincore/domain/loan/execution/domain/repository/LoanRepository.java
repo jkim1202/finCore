@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 
 public interface LoanRepository extends JpaRepository<Loan, Long> {
-    @Query("select count(l) > 0 from Loan l where l.application.application_id = :applicationId")
+    @Query("select count(l) > 0 from Loan l where l.application.applicationId = :applicationId")
     boolean existsByApplicationId(@Param("applicationId") Long applicationId);
 
     @Query("""

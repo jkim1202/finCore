@@ -34,7 +34,7 @@ public class LoanProductService {
 
     public LoanProduct getLoanProduct(Long loanProductId) {
         LoanProduct loanProduct = loanProductRepository.findById(loanProductId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.LOAN_PRODUCT_NOT_FOUNT));
+                .orElseThrow(() -> new BusinessException(ErrorCode.LOAN_PRODUCT_NOT_FOUND));
 
         if(!loanProduct.getActive()) {
             throw new BusinessException(ErrorCode.LOAN_PRODUCT_NOT_ACTIVE);

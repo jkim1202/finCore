@@ -105,11 +105,11 @@ class LoanApplyUseCaseTest {
         LoanApplicationRequestDto request = request();
         when(userReader.getActiveUser(userDetails)).thenReturn(user);
         when(loanProductService.getLoanProduct(request.loanProductId()))
-                .thenThrow(new BusinessException(ErrorCode.LOAN_PRODUCT_NOT_FOUNT));
+                .thenThrow(new BusinessException(ErrorCode.LOAN_PRODUCT_NOT_FOUND));
 
         assertThatThrownBy(() -> loanApplyUseCase.applyLoan(request, userDetails))
                 .isInstanceOfSatisfying(BusinessException.class, exception ->
-                        assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.LOAN_PRODUCT_NOT_FOUNT));
+                        assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.LOAN_PRODUCT_NOT_FOUND));
 
         verifyNoInteractions(loanApplicationRepository);
     }

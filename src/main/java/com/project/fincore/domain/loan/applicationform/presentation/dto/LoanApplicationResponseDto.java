@@ -18,7 +18,7 @@ public record LoanApplicationResponseDto(
         ) {
     public static LoanApplicationResponseDto from(LoanApplication loanApplication) {
         return new LoanApplicationResponseDto(
-                loanApplication.getApplication_id(),
+                loanApplication.getApplicationId(),
                 loanApplication.getUser().getName(),
                 loanApplication.getLoanProduct().getProductName(),
                 loanApplication.getDisbursementAccount().getAccountNumber(),
