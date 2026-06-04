@@ -1,5 +1,7 @@
 package com.project.fincore.domain.loan.review.domain.service;
 
+import com.project.fincore.global.exception.BusinessException;
+import com.project.fincore.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import com.project.fincore.domain.loan.applicationform.domain.entity.LoanApplication;
 import com.project.fincore.domain.loan.review.domain.model.LoanReviewEvaluation;
@@ -19,13 +21,16 @@ public class LoanReviewDecisionPolicy {
      * 여러 조건에 동시에 걸리더라도 먼저 실패한 정책의 사유가 최종 거절 사유가 됩니다.
      */
     public LoanReviewEvaluation evaluate(LoanApplication application) {
+        BigDecimal annualIncome = application.getAnnualIncome();
+        if(annualIncome == null || annualIncome.compareTo(BigDecimal.ZERO) <= 0){
+            throw new BusinessException(ErrorCode.LOAN_APPLICATION_INVALID_ANNUAL_INCOME);
+        }
         LoanReviewPolicy policy = LoanReviewPolicy.defaultPolicy();
         BigDecimal dti = dtiCalculator.calculate(application.getAnnualIncome(), application.getExistingDebtAmount());
         BigDecimal approvedLimit = creditLimitCalculator.calculate(application, policy);
 
         // 상환 능력 판단 전에 최소 소득 기준을 먼저 확인합니다.
-        BigDecimal annualIncome = application.getAnnualIncome();
-        if (annualIncome == null || application.getAnnualIncome().compareTo(policy.minimumAnnualIncome()) < 0) {
+        if (application.getAnnualIncome().compareTo(policy.minimumAnnualIncome()) < 0) {
             return LoanReviewEvaluation.rejected(approvedLimit, "MINIMUM_INCOME_NOT_MET", dti, policy);
         }
 

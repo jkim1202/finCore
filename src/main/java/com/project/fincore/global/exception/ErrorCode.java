@@ -35,6 +35,7 @@ public enum ErrorCode {
     LOAN_APPLICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "LOAN_APPLICATION_001", "해당 대출 신청을 찾을 수 없습니다."),
     LOAN_APPLICATION_ACCESS_DENIED(HttpStatus.FORBIDDEN, "LOAN_APPLICATION_002", "해당 대출 신청을 조회할 권한이 없습니다."),
     LOAN_APPLICATION_INVALID_STATUS(HttpStatus.BAD_REQUEST, "LOAN_APPLICATION_003", "대출 신청 상태가 유효하지 않습니다."),
+    LOAN_APPLICATION_INVALID_ANNUAL_INCOME(HttpStatus.BAD_REQUEST, "LOAN_APPLICATION_004", "대출 신청의 연소득 입력이 유효하지 않습니다."),
 
     LOAN_REVIEW_INVALID_APPROVED_AMOUNT(HttpStatus.BAD_REQUEST, "LOAN_REVIEW_001", "심사 승인 금액이 유효하지 않습니다."),
     LOAN_REVIEW_ALREADY_EXISTS(HttpStatus.CONFLICT, "LOAN_REVIEW_002", "이미 심사된 대출 신청입니다."),

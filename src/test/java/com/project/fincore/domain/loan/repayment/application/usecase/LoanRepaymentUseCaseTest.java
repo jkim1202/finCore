@@ -119,7 +119,6 @@ class LoanRepaymentUseCaseTest {
                 new BigDecimal("105000.00")
         );
         when(userReader.getActiveUser(userDetails)).thenReturn(user);
-        when(idempotencyKeyManager.acquire("loan-repayment", 1L, "key-1")).thenReturn("redis-key");
         when(loanReader.getRepayableOwnedForUpdate(1L, user)).thenReturn(loan);
         when(repaymentScheduleReader.getPayableForUpdate(1L, 100L)).thenReturn(schedule);
         when(accountReader.getActiveOwnedForUpdate(10L, user)).thenReturn(account);
@@ -142,7 +141,7 @@ class LoanRepaymentUseCaseTest {
         assertThat(response.interestPaid()).isEqualByComparingTo("5000.00");
         assertThat(response.loanStatus()).isEqualTo(LoanStatus.ACTIVE);
         assertThat(response.scheduleStatus()).isEqualTo(RepaymentScheduleStatus.PAID);
-        verify(idempotencyKeyManager).complete("redis-key");
+        verify(idempotencyKeyManager).acquire("loan-repayment", 1L, "key-1");
 
         ArgumentCaptor<RepaymentHistory> historyCaptor = ArgumentCaptor.forClass(RepaymentHistory.class);
         verify(repaymentHistoryRepository).save(historyCaptor.capture());
@@ -168,7 +167,6 @@ class LoanRepaymentUseCaseTest {
                 new BigDecimal("105000.00")
         );
         when(userReader.getActiveUser(userDetails)).thenReturn(user);
-        when(idempotencyKeyManager.acquire("loan-repayment", 1L, "key-1")).thenReturn("redis-key");
         when(loanReader.getRepayableOwnedForUpdate(1L, user))
                 .thenThrow(new BusinessException(ErrorCode.LOAN_NOT_FOUND));
 
@@ -176,7 +174,7 @@ class LoanRepaymentUseCaseTest {
                 .isInstanceOfSatisfying(BusinessException.class, exception ->
                         assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.LOAN_NOT_FOUND));
 
-        verify(idempotencyKeyManager).release("redis-key");
+        verify(idempotencyKeyManager).acquire("loan-repayment", 1L, "key-1");
         verifyNoInteractions(repaymentScheduleReader, accountReader, repaymentHistoryRepository, accountTransactionRepository);
     }
 

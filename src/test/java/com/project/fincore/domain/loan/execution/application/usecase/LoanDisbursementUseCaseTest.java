@@ -117,7 +117,6 @@ class LoanDisbursementUseCaseTest {
                 "{}"
         );
         when(userReader.getActiveAdmin(adminDetails)).thenReturn(admin);
-        when(idempotencyKeyManager.acquire("loan-disbursement", 1L, "key-1")).thenReturn("redis-key");
         when(loanApplicationReader.getApprovedForDisbursementWithLock(1L)).thenReturn(application);
         when(loanRepository.existsByApplicationId(1L)).thenReturn(false);
         when(loanReviewReader.getApprovedByApplicationId(1L)).thenReturn(review);
@@ -138,7 +137,7 @@ class LoanDisbursementUseCaseTest {
         assertThat(response.loanStatus()).isEqualTo(LoanStatus.ACTIVE);
         assertThat(response.scheduleCount()).isEqualTo(24);
         assertThat(account.getBalance()).isEqualByComparingTo("20000000.00");
-        verify(idempotencyKeyManager).complete("redis-key");
+        verify(idempotencyKeyManager).acquire("loan-disbursement", 1L, "key-1");
 
         ArgumentCaptor<AccountTransaction> transactionCaptor = ArgumentCaptor.forClass(AccountTransaction.class);
         verify(accountTransactionRepository).save(transactionCaptor.capture());
@@ -161,7 +160,6 @@ class LoanDisbursementUseCaseTest {
         User customer = user(1L, UserRole.CUSTOMER);
         LoanApplication application = loanApplication(customer, account(customer));
         when(userReader.getActiveAdmin(adminDetails)).thenReturn(admin);
-        when(idempotencyKeyManager.acquire("loan-disbursement", 1L, "key-1")).thenReturn("redis-key");
         when(loanApplicationReader.getApprovedForDisbursementWithLock(1L)).thenReturn(application);
         when(loanRepository.existsByApplicationId(1L)).thenReturn(true);
 
@@ -169,7 +167,7 @@ class LoanDisbursementUseCaseTest {
                 .isInstanceOfSatisfying(BusinessException.class, exception ->
                         assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.LOAN_ALREADY_EXISTS));
 
-        verify(idempotencyKeyManager).release("redis-key");
+        verify(idempotencyKeyManager).acquire("loan-disbursement", 1L, "key-1");
         verifyNoInteractions(loanReviewReader, accountReader, accountTransactionRepository, repaymentScheduleRepository);
     }
 

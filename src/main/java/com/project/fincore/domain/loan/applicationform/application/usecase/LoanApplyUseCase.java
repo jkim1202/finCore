@@ -17,13 +17,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @AllArgsConstructor
-public class LoanApplyUseCase {
+public class LoanApplyUseCase { // -> ApplyLoanUseCase
     private final AccountService accountService;
     private final UserReader userReader;
     private final LoanProductService loanProductService;
     private final LoanApplicationRepository loanApplicationRepository;
 
     @Transactional
+    // 인식한 문제점 : application 계층이 presentation 계층의 dto + global의 security 의존 중.
     public LoanApplicationResponseDto applyLoan(LoanApplicationRequestDto requestDto, FinCoreUserDetails userDetails) {
         User user = userReader.getActiveUser(userDetails);
 
@@ -40,7 +41,7 @@ public class LoanApplyUseCase {
                 requestDto.annualIncome(),
                 requestDto.existingDebtAmount()
         );
-
+        // 인식한 문제점 : dto 의존. 하지만 반환용 dto는 어느정도 사용하는듯.
         return LoanApplicationResponseDto.from(loanApplicationRepository.save(loanApplication));
     }
 }

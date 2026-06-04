@@ -28,7 +28,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class LoanDisbursementUseCase {
+public class LoanDisbursementUseCase { // -> ExecuteLoanUseCase
     private static final String IDEMPOTENCY_NAMESPACE = "loan-disbursement";
 
     private final UserReader userReader;
@@ -43,45 +43,39 @@ public class LoanDisbursementUseCase {
     private final RepaymentScheduleRepository repaymentScheduleRepository;
 
     @Transactional
-    public LoanDisbursementResponseDto disburse(
+    public LoanDisbursementResponseDto disburse( // -> execute
             Long applicationId,
-            FinCoreUserDetails userDetails,
+            FinCoreUserDetails userDetails,     // -> userId
             String idempotencyKey
     ) {
         userReader.getActiveAdmin(userDetails);
-        String redisKey = idempotencyKeyManager.acquire(IDEMPOTENCY_NAMESPACE, applicationId, idempotencyKey);
+        idempotencyKeyManager.acquire(IDEMPOTENCY_NAMESPACE, applicationId, idempotencyKey);
 
-        try {
-            LoanApplication application = loanApplicationReader.getApprovedForDisbursementWithLock(applicationId);
-            if (loanRepository.existsByApplicationId(applicationId)) {
-                throw new BusinessException(ErrorCode.LOAN_ALREADY_EXISTS);
-            }
-
-            LoanReview review = loanReviewReader.getApprovedByApplicationId(applicationId);
-            Account account = accountReader.getActiveForUpdate(application.getDisbursementAccount().getId());
-
-            Loan loan = Loan.createPending(application, review);
-            Loan savedLoan = loanRepository.save(loan);
-
-            account.deposit(savedLoan.getPrincipalAmount());
-            savedLoan.disburse();
-
-            accountRepository.save(account);
-            accountTransactionRepository.save(AccountTransaction.loanDisbursement(
-                    account,
-                    savedLoan.getPrincipalAmount(),
-                    savedLoan.getLoanId(),
-                    idempotencyKey
-            ));
-
-            List<RepaymentSchedule> schedules = repaymentScheduleGenerator.generate(savedLoan);
-            repaymentScheduleRepository.saveAll(schedules);
-            idempotencyKeyManager.complete(redisKey);
-
-            return LoanDisbursementResponseDto.of(savedLoan, schedules.size());
-        } catch (RuntimeException e) {
-            idempotencyKeyManager.release(redisKey);
-            throw e;
+        LoanApplication application = loanApplicationReader.getApprovedForDisbursementWithLock(applicationId);
+        if (loanRepository.existsByApplicationId(applicationId)) {
+            throw new BusinessException(ErrorCode.LOAN_ALREADY_EXISTS);
         }
+
+        LoanReview review = loanReviewReader.getApprovedByApplicationId(applicationId);
+        Account account = accountReader.getActiveForUpdate(application.getDisbursementAccount().getId());
+
+        Loan loan = Loan.createPending(application, review);
+        Loan savedLoan = loanRepository.save(loan);
+
+        account.deposit(savedLoan.getPrincipalAmount());
+        savedLoan.disburse();
+
+        accountRepository.save(account);
+        accountTransactionRepository.save(AccountTransaction.loanDisbursement(
+                account,
+                savedLoan.getPrincipalAmount(),
+                savedLoan.getLoanId(),
+                idempotencyKey
+        ));
+
+        List<RepaymentSchedule> schedules = repaymentScheduleGenerator.generate(savedLoan);
+        repaymentScheduleRepository.saveAll(schedules);
+
+        return LoanDisbursementResponseDto.of(savedLoan, schedules.size());
     }
 }

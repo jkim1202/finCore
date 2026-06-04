@@ -5,6 +5,8 @@ import com.project.fincore.global.exception.BusinessException;
 import com.project.fincore.global.exception.ErrorCode;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.util.StringUtils;
 
 import java.time.Duration;
@@ -16,12 +18,25 @@ public class IdempotencyKeyManager {
 
     private final StringRedisTemplate stringRedisTemplate;
 
-    public String acquire(String namespace, Long resourceId, String idempotencyKey) {
+    public void acquire(
+            String namespace,
+            Long resourceId,
+            String idempotencyKey
+    ) {
         if (!StringUtils.hasText(idempotencyKey)) {
-            return null;
+            return;
         }
 
-        String redisKey = namespace + ":" + resourceId + ":" + idempotencyKey;
+        validateRequiredArguments(namespace, resourceId);
+
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            throw new IllegalStateException(
+                    "IdempotencyKeyManager.acquire must be called within an active transaction."
+            );
+        }
+
+        String redisKey = generateKey(namespace, resourceId, idempotencyKey);
+
         Boolean acquired = stringRedisTemplate.opsForValue()
                 .setIfAbsent(redisKey, "PROCESSING", DEFAULT_TTL);
 
@@ -29,7 +44,36 @@ public class IdempotencyKeyManager {
             throw new BusinessException(ErrorCode.COMMON_DUPLICATE_REQUEST);
         }
 
-        return redisKey;
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+
+                    @Override
+                    public void afterCommit() {
+                        complete(redisKey);
+                    }
+
+                    @Override
+                    public void afterCompletion(int status) {
+                        if (status != STATUS_COMMITTED) {
+                            release(redisKey);
+                        }
+                    }
+                }
+        );
+    }
+
+    private void validateRequiredArguments(String namespace, Long resourceId) {
+        if (!StringUtils.hasText(namespace)) {
+            throw new IllegalArgumentException("namespace must not be blank");
+        }
+
+        if (resourceId == null) {
+            throw new IllegalArgumentException("resourceId must not be null");
+        }
+    }
+
+    private String generateKey(String namespace, Long resourceId, String idempotencyKey) {
+        return namespace + ":" + resourceId + ":" + idempotencyKey;
     }
 
     public void release(String redisKey) {

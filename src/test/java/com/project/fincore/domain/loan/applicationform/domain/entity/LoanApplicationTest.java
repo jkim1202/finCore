@@ -111,6 +111,52 @@ class LoanApplicationTest {
                         assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.LOAN_PRODUCT_INVALID_LOAN_TERM_MONTHS));
     }
 
+    @DisplayName("심사 가능한 신청은 승인 상태로 전이된다")
+    @Test
+    void approveReviewTransitionsSubmittedApplicationToApproved() {
+        LoanApplication loanApplication = submittedApplication();
+
+        loanApplication.approveReview();
+
+        assertThat(loanApplication.getStatus()).isEqualTo(LoanApplicationStatus.APPROVED);
+        assertThat(loanApplication.getReviewedAt()).isNotNull();
+    }
+
+    @DisplayName("심사 가능한 신청은 거절 상태로 전이된다")
+    @Test
+    void rejectReviewTransitionsSubmittedApplicationToRejected() {
+        LoanApplication loanApplication = submittedApplication();
+
+        loanApplication.rejectReview();
+
+        assertThat(loanApplication.getStatus()).isEqualTo(LoanApplicationStatus.REJECTED);
+        assertThat(loanApplication.getReviewedAt()).isNotNull();
+    }
+
+    @DisplayName("이미 심사 완료된 신청은 다시 심사 상태로 전이할 수 없다")
+    @Test
+    void reviewRejectsTerminalApplication() {
+        LoanApplication loanApplication = submittedApplication();
+        loanApplication.approveReview();
+
+        assertThatThrownBy(loanApplication::rejectReview)
+                .isInstanceOfSatisfying(BusinessException.class, exception ->
+                        assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.LOAN_APPLICATION_INVALID_STATUS));
+    }
+
+    private LoanApplication submittedApplication() {
+        User user = user();
+        return LoanApplication.submit(
+                user,
+                loanProduct(),
+                account(user),
+                new BigDecimal("1000000.00"),
+                12,
+                new BigDecimal("50000000.00"),
+                BigDecimal.ZERO
+        );
+    }
+
     private User user() {
         return User.builder()
                 .id(1L)

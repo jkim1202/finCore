@@ -12,11 +12,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @AllArgsConstructor
-public class LoanApplicationSearchUseCase {
+public class LoanApplicationSearchUseCase { // SearchLoanApplicationUseCase
     private final LoanApplicationReader loanApplicationReader;
     private final UserReader userReader;
 
     @Transactional(readOnly = true)
+    // 인식한 문제점 : global/security 의존 중.
     public LoanApplicationSearchResponseDto searchLoanApplication(
             Long applicationId,
             FinCoreUserDetails finCoreUserDetails

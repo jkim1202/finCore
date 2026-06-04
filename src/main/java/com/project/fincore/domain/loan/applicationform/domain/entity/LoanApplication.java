@@ -19,7 +19,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Getter
 @Builder
-@ToString
 @EntityListeners(AuditingEntityListener.class)
 public class LoanApplication {
     @Id
@@ -87,18 +86,18 @@ public class LoanApplication {
 
     public void approveReview() {
         validateReviewable();
-        this.status = LoanApplicationStatus.APPROVED;
+        this.status = status.transitionTo(LoanApplicationStatus.APPROVED);
         this.reviewedAt = LocalDateTime.now();
     }
 
     public void rejectReview() {
         validateReviewable();
-        this.status = LoanApplicationStatus.REJECTED;
+        this.status = status.transitionTo(LoanApplicationStatus.REJECTED);
         this.reviewedAt = LocalDateTime.now();
     }
 
     public void validateReviewable() {
-        if (!LoanApplicationStatus.SUBMITTED.equals(status)) {
+        if (status == null || !status.isReviewable()) {
             throw new BusinessException(ErrorCode.LOAN_APPLICATION_INVALID_STATUS);
         }
     }

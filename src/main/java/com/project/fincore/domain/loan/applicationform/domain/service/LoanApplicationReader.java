@@ -10,9 +10,11 @@ import com.project.fincore.domain.user.domain.entity.User;
 import com.project.fincore.domain.user.domain.entity.UserRole;
 import org.springframework.stereotype.Component;
 
+// 서비스로 보는게 맞음.
 @Component
 @RequiredArgsConstructor
-public class LoanApplicationReader {
+// 도메인 서비스가 아니라 애플리케이션의 유스케이스에서 처리해야 하는 로직도 포함되어있음.
+public class LoanApplicationReader { // -> LoanApplicationService
     private final LoanApplicationRepository loanApplicationRepository;
 
     public LoanApplication getById(Long applicationId) {
@@ -45,6 +47,7 @@ public class LoanApplicationReader {
 
     private void validateReadableBy(LoanApplication loanApplication, User user) {
         boolean owner = loanApplication.getUser().getId().equals(user.getId());
+        // UserRole.ADMIN 권한을 여기서 조회하는 건 맞지 않음.
         boolean admin = user.getRoles().contains(UserRole.ADMIN);
 
         if (!owner && !admin) {
